@@ -1,0 +1,29 @@
+{
+  "hub": {
+    "backend": {
+      "host": "127.0.0.1",
+      "port": 9100
+    },
+    "frontend_dev": {
+      "host": "0.0.0.0",
+      "port": 5173
+    }
+  },
+  "assistants": {
+    "movie": {
+      "host": "127.0.0.1",
+      "port": 9001,
+      "api_prefix": "/api"
+    },
+    "finance": {
+      "host": "127.0.0.1",
+      "port": 9002,
+      "api_prefix": "/api"
+    },
+    "account": {
+      "host": "127.0.0.1",
+      "port": 9200,
+      "api_prefix": "/api"
+    }
+  }
+}
