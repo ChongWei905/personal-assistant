@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影视详情 - FartKingdom</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <h1><a href="/" class="header-title-link">👑 FartKingdom</a></h1>
+            <div class="header-info">
+                <!-- 待看列表按钮 -->
+                <button class="watchlist-toggle-btn" onclick="toggleWatchlistSidebar()" aria-label="待看列表">
+                    <span class="watchlist-toggle-icon">📋</span>
+                    <span class="watchlist-toggle-text">待看</span>
+                    <span class="watchlist-count" id="watchlist-count" style="display: none;">0</span>
+                </button>
+                <!-- 工具菜单 -->
+                <div class="menu-container">
+                    <button class="menu-btn" onclick="toggleMenu()" aria-label="工具菜单">
+                        <span class="menu-icon">☰</span>
+                        <span class="menu-text">工具</span>
+                    </button>
+                    <div class="menu-dropdown" id="menu-dropdown">
+                        <a href="/finance.html" class="menu-dropdown-link">
+                            <span class="menu-dropdown-icon">💰</span>
+                            <span>金融工具</span>
+                        </a>
+                        <a href="/movie.html" class="menu-dropdown-link active">
+                            <span class="menu-dropdown-icon">🎬</span>
+                            <span>影视工具</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- 用户名 -->
+                <span class="user-name-display" id="user-name-display">nemo</span>
+                <!-- 退出按钮 -->
+                <button class="logout-btn-simple" onclick="logout()">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 详情区域 -->
+        <div class="card">
+            <div class="card-header">
+                <button class="back-btn" onclick="goBack()">← 返回</button>
+            </div>
+            <div id="movie-detail-content">
+                <div class="loading"><div class="spinner"></div>加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 待看列表侧边栏 -->
+    <div class="watchlist-sidebar" id="watchlist-sidebar">
+        <div class="watchlist-sidebar-header">
+            <h3>📋 我的待看列表</h3>
+            <button class="watchlist-close-btn" onclick="toggleWatchlistSidebar()">×</button>
+        </div>
+        <div class="watchlist-filters">
+            <button class="watchlist-filter-btn active" data-status="all" onclick="setWatchlistFilter('all')">全部</button>
+            <button class="watchlist-filter-btn" data-status="watchlist" onclick="setWatchlistFilter('watchlist')">待看</button>
+            <button class="watchlist-filter-btn" data-status="watched" onclick="setWatchlistFilter('watched')">已看</button>
+        </div>
+        <div class="watchlist-items" id="watchlist-items">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </div>
+
+    <!-- 侧边栏遮罩 -->
+    <div class="watchlist-overlay" id="watchlist-overlay" onclick="toggleWatchlistSidebar()"></div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/movie-detail.js"></script>
+    <script>
+        // 汉堡菜单切换
+        function toggleMenu() {
+            const dropdown = document.getElementById('menu-dropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // 点击页面其他地方关闭菜单
+        document.addEventListener('click', function(event) {
+            const menuContainer = document.querySelector('.menu-container');
+            const dropdown = document.getElementById('menu-dropdown');
+            if (menuContainer && !menuContainer.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // 登出函数
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/login.html';
+                } else {
+                    alert('登出失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('登出失败:', error);
+                alert('登出失败，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html>

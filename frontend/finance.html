@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融工具 - FartKingdom</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/finance.css">
+    <!-- ECharts Library -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <h1><a href="/" class="header-title-link">👑 FartKingdom</a></h1>
+            <div class="header-info">
+                <!-- 工具菜单 -->
+                <div class="menu-container">
+                    <button class="menu-btn" onclick="toggleMenu()" aria-label="工具菜单">
+                        <span class="menu-icon">☰</span>
+                        <span class="menu-text">工具</span>
+                    </button>
+                    <div class="menu-dropdown" id="menu-dropdown">
+                        <a href="/finance.html" class="menu-dropdown-link active">
+                            <span class="menu-dropdown-icon">💰</span>
+                            <span>金融工具</span>
+                        </a>
+                        <a href="/movie.html" class="menu-dropdown-link">
+                            <span class="menu-dropdown-icon">🎬</span>
+                            <span>影视工具</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- 用户名 -->
+                <span class="user-name-display" id="user-name-display">nemo</span>
+                <!-- 退出按钮 -->
+                <button class="logout-btn-simple" onclick="logout()">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <div class="finance-layout">
+            <!-- 左侧：自选列表 -->
+            <div class="finance-left">
+                <!-- 添加自选 -->
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-header">
+                        <h2 class="card-title">➕ 添加自选</h2>
+                    </div>
+                    <div class="input-group">
+                        <input
+                            type="text"
+                            id="add-watchlist-input"
+                            placeholder="输入代码 (如: sh000001, GOLD, USD)"
+                        >
+                        <button class="btn" id="add-watchlist-btn">添加</button>
+                    </div>
+
+                    <!-- 预设选项折叠面板 -->
+                    <details class="presets-section" style="margin-top: 1rem;">
+                        <summary class="presets-summary">查看可选的预设产品</summary>
+                        <div class="presets-content">
+                            <div class="preset-category">
+                                <h4>贵金属</h4>
+                                <div class="preset-buttons">
+                                    <button class="preset-btn" data-symbol="GOLD" data-type="metal" data-name="黄金">黄金</button>
+                                    <button class="preset-btn" data-symbol="SILVER" data-type="metal" data-name="白银">白银</button>
+                                    <button class="preset-btn" data-symbol="PLATINUM" data-type="metal" data-name="铂金">铂金</button>
+                                    <button class="preset-btn" data-symbol="PALLADIUM" data-type="metal" data-name="钯金">钯金</button>
+                                </div>
+                            </div>
+                            <div class="preset-category">
+                                <h4>汇率</h4>
+                                <div class="preset-buttons">
+                                    <button class="preset-btn" data-symbol="USD" data-type="exchange" data-name="美元汇率">美元</button>
+                                    <button class="preset-btn" data-symbol="EUR" data-type="exchange" data-name="欧元汇率">欧元</button>
+                                    <button class="preset-btn" data-symbol="GBP" data-type="exchange" data-name="英镑汇率">英镑</button>
+                                    <button class="preset-btn" data-symbol="HKD" data-type="exchange" data-name="港币汇率">港币</button>
+                                    <button class="preset-btn" data-symbol="JPY" data-type="exchange" data-name="日元汇率">日元</button>
+                                    <button class="preset-btn" data-symbol="AUD" data-type="exchange" data-name="澳元汇率">澳元</button>
+                                    <button class="preset-btn" data-symbol="CAD" data-type="exchange" data-name="加元汇率">加元</button>
+                                    <button class="preset-btn" data-symbol="SAR" data-type="exchange" data-name="沙特里亚尔汇率">沙特里亚尔</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+
+                    <div id="add-watchlist-result"></div>
+                </div>
+
+                <!-- 自选列表 -->
+                <h2 style="margin: 1rem 0;">⭐ 我的自选</h2>
+                <div id="finance-watchlist-container">
+                    <p class="empty-state">暂无自选产品</p>
+                </div>
+            </div>
+
+            <!-- 右侧：趋势图 -->
+            <div class="finance-right">
+                <div class="card" style="height: 100%;">
+                    <div class="card-header">
+                        <h2 class="card-title">📈 历史走势</h2>
+                        <div class="stock-name" id="chart-stock-name">请选择左侧产品查看走势</div>
+                    </div>
+                    <!-- 时间范围选择器 -->
+                    <div class="time-range-selector">
+                        <button class="period-btn active" data-period="1d">1天</button>
+                        <button class="period-btn" data-period="1w">1周</button>
+                        <button class="period-btn" data-period="1m">1月</button>
+                        <button class="period-btn" data-period="1q">1季度</button>
+                        <button class="period-btn" data-period="1y">1年</button>
+                        <button class="period-btn" data-period="5y">5年</button>
+                        <button class="period-btn" data-period="max">历史</button>
+                    </div>
+                    <!-- 图表容器 -->
+                    <div id="stock-chart" style="width: 100%; height: 500px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/finance.js"></script>
+    <script>
+        // 汉堡菜单切换
+        function toggleMenu() {
+            const dropdown = document.getElementById('menu-dropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // 点击页面其他地方关闭菜单
+        document.addEventListener('click', function(event) {
+            const menuContainer = document.querySelector('.menu-container');
+            const dropdown = document.getElementById('menu-dropdown');
+            if (menuContainer && !menuContainer.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleString('zh-CN', options);
+            }
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // 登出函数
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/login.html';
+                } else {
+                    alert('登出失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('登出失败:', error);
+                alert('登出失败，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html>

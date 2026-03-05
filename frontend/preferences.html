@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>偏好排名 - FartKingdom</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <h1><a href="/" class="header-title-link">👑 FartKingdom</a></h1>
+            <div class="header-info">
+                <!-- 待看列表按钮 -->
+                <button class="watchlist-toggle-btn" onclick="toggleWatchlistSidebar()" aria-label="待看列表">
+                    <span class="watchlist-toggle-icon">📋</span>
+                    <span class="watchlist-toggle-text">待看</span>
+                    <span class="watchlist-count" id="watchlist-count" style="display: none;">0</span>
+                </button>
+                <!-- 工具菜单 -->
+                <div class="menu-container">
+                    <button class="menu-btn" onclick="toggleMenu()" aria-label="工具菜单">
+                        <span class="menu-icon">☰</span>
+                        <span class="menu-text">工具</span>
+                    </button>
+                    <div class="menu-dropdown" id="menu-dropdown">
+                        <a href="/finance.html" class="menu-dropdown-link">
+                            <span class="menu-dropdown-icon">💰</span>
+                            <span>金融工具</span>
+                        </a>
+                        <a href="/movie.html" class="menu-dropdown-link">
+                            <span class="menu-dropdown-icon">🎬</span>
+                            <span>影视工具</span>
+                        </a>
+                        <a href="/preferences.html" class="menu-dropdown-link active">
+                            <span class="menu-dropdown-icon">⚔️</span>
+                            <span>偏好排名</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container preferences-container">
+        <!-- 统计信息 -->
+        <div class="preferences-stats" id="preferences-stats">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">已评价作品</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-comparisons">0</div>
+                <div class="stat-label">比较次数</div>
+            </div>
+        </div>
+
+        <!-- 比较区域 -->
+        <div class="comparison-area" id="comparison-area">
+            <div class="loading" id="comparison-loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>加载中...</p>
+            </div>
+
+            <div class="comparison-content" id="comparison-content">
+                <!-- 作品 A -->
+                <div class="choice-card" id="choice-a" onclick="selectChoice('A')">
+                    <div class="choice-poster" id="poster-a">
+                        <div class="poster-placeholder">🎬</div>
+                    </div>
+                    <div class="choice-info">
+                        <h2 class="choice-title" id="title-a">加载中...</h2>
+                        <div class="choice-meta" id="meta-a">...</div>
+                        <div class="choice-cast" id="cast-a"></div>
+                        <div class="choice-overview" id="overview-a"></div>
+                        <button class="choice-btn">选择这个</button>
+                    </div>
+                </div>
+
+                <!-- VS 分隔 -->
+                <div class="vs-divider">
+                    <div class="vs-text">VS</div>
+                </div>
+
+                <!-- 作品 B -->
+                <div class="choice-card" id="choice-b" onclick="selectChoice('B')">
+                    <div class="choice-poster" id="poster-b">
+                        <div class="poster-placeholder">🎬</div>
+                    </div>
+                    <div class="choice-info">
+                        <h2 class="choice-title" id="title-b">加载中...</h2>
+                        <div class="choice-meta" id="meta-b">...</div>
+                        <div class="choice-cast" id="cast-b"></div>
+                        <div class="choice-overview" id="overview-b"></div>
+                        <button class="choice-btn">选择这个</button>
+                    </div>
+                </div>
+
+                <!-- 退出按钮（仅连续模式显示） -->
+                <div class="exit-comparison-btn" id="exit-comparison-btn" style="display: none;" onclick="exitContinuousMode()">
+                    <span>退出连续对比</span>
+                </div>
+            </div>
+
+            <!-- 空状态 -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h3>还没有作品可以比较</h3>
+                <p>请先在影视工具中添加一些作品到待看列表</p>
+                <a href="/movie.html" class="btn">去添加作品</a>
+            </div>
+        </div>
+
+        <!-- 排名区域 -->
+        <div class="rankings-section" id="rankings-section">
+            <div class="section-header">
+                <h2 class="section-title">🏆 偏好排名</h2>
+                <div class="section-actions">
+                    <button class="filter-tab active" data-type="all" onclick="filterRankings('all')">全部</button>
+                    <button class="filter-tab" data-type="movie" onclick="filterRankings('movie')">电影</button>
+                    <button class="filter-tab" data-type="tv" onclick="filterRankings('tv')">电视剧</button>
+                </div>
+            </div>
+            <div class="rankings-list" id="rankings-list">
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 待看列表侧边栏 -->
+    <div class="watchlist-sidebar" id="watchlist-sidebar">
+        <div class="watchlist-sidebar-header">
+            <h3>📋 我的待看列表</h3>
+            <button class="watchlist-close-btn" onclick="toggleWatchlistSidebar()">×</button>
+        </div>
+        <div class="watchlist-items" id="watchlist-items">
+            <div class="loading"><div class="spinner"></div></div>
+        </div>
+    </div>
+
+    <!-- 侧边栏遮罩 -->
+    <div class="watchlist-overlay" id="watchlist-overlay" onclick="toggleWatchlistSidebar()"></div>
+
+    <script src="/js/preferences.js"></script>
+    <script>
+        // 汉堡菜单切换
+        function toggleMenu() {
+            const dropdown = document.getElementById('menu-dropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // 点击页面其他地方关闭菜单
+        document.addEventListener('click', function(event) {
+            const menuContainer = document.querySelector('.menu-container');
+            const dropdown = document.getElementById('menu-dropdown');
+            if (menuContainer && !menuContainer.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

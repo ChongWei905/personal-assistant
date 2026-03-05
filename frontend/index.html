@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FartKingdom</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="header-content">
+            <h1><a href="/" class="header-title-link">👑 FartKingdom</a></h1>
+            <div class="header-info">
+                <div class="status-badge">
+                    <div class="status-dot"></div>
+                    <span id="status-text">连接中...</span>
+                </div>
+                <span id="current-time"></span>
+                <!-- 用户显示区域 -->
+                <div id="user-display" class="user-display" style="display: none;">
+                    <span class="user-name"></span>
+                    <button class="logout-btn" onclick="logout()">退出</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 欢迎区域 -->
+        <div class="welcome-section">
+            <h1>欢迎使用 FartKingdom</h1>
+            <p>臭屁王国助手，提供多种实用工具</p>
+        </div>
+
+        <!-- 工具卡片网格 -->
+        <div class="tools-grid">
+            <!-- 金融工具卡片 -->
+            <a href="/finance.html" class="tool-card">
+                <div class="tool-card-icon">💰</div>
+                <div class="tool-card-content">
+                    <h2 class="tool-card-title">金融工具</h2>
+                    <p class="tool-card-desc">股票、贵金属、汇率查询与走势分析</p>
+                    <ul class="tool-card-features">
+                        <li>实时股票行情</li>
+                        <li>贵金属价格追踪</li>
+                        <li>汇率换算查询</li>
+                        <li>历史走势图表</li>
+                    </ul>
+                </div>
+                <div class="tool-card-arrow">→</div>
+            </a>
+
+            <!-- 影视工具卡片 -->
+            <a href="/movie.html" class="tool-card">
+                <div class="tool-card-icon">🎬</div>
+                <div class="tool-card-content">
+                    <h2 class="tool-card-title">影视工具</h2>
+                    <p class="tool-card-desc">电影、电视剧搜索与详情查询</p>
+                    <ul class="tool-card-features">
+                        <li>影视作品搜索</li>
+                        <li>演员导演信息</li>
+                        <li>评分与评论</li>
+                        <li>相似作品推荐</li>
+                    </ul>
+                </div>
+                <div class="tool-card-arrow">→</div>
+            </a>
+
+            <!-- 更多工具卡片（占位） -->
+            <div class="tool-card tool-card-coming-soon">
+                <div class="tool-card-icon">🔧</div>
+                <div class="tool-card-content">
+                    <h2 class="tool-card-title">更多工具</h2>
+                    <p class="tool-card-desc">敬请期待...</p>
+                </div>
+                <div class="tool-card-badge">即将推出</div>
+            </div>
+        </div>
+
+        <!-- 快速统计 -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <div class="stat-label">金融数据</div>
+                    <div class="stat-value">实时更新</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎥</div>
+                <div class="stat-content">
+                    <div class="stat-label">影视数据库</div>
+                    <div class="stat-value">海量资源</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <div class="stat-label">响应速度</div>
+                    <div class="stat-value">秒级加载</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/dashboard.js"></script>
+    <script>
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            const timeEl = document.getElementById('current-time');
+            if (timeEl) {
+                timeEl.textContent = now.toLocaleString('zh-CN', options);
+            }
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // 登出函数
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/login.html';
+                } else {
+                    alert('登出失败，请稍后重试');
+                }
+            } catch (error) {
+                console.error('登出失败:', error);
+                alert('登出失败，请稍后重试');
+            }
+        }
+    </script>
+</body>
+</html>
