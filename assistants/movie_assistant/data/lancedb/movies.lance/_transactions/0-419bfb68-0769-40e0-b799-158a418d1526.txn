@@ -1,0 +1,7 @@
+$419bfb68-0769-40e0-b799-158a418d1526²štmdb_id ÿÿÿÿÿÿÿÿÿ*int3208%
+media_type ÿÿÿÿÿÿÿÿÿ*string08 title ÿÿÿÿÿÿÿÿÿ*string08)original_title ÿÿÿÿÿÿÿÿÿ*string08year ÿÿÿÿÿÿÿÿÿ*string08%
+poster_url ÿÿÿÿÿÿÿÿÿ*string08'backdrop_url ÿÿÿÿÿÿÿÿÿ*string08&vote_average ÿÿÿÿÿÿÿÿÿ*float08#overview ÿÿÿÿÿÿÿÿÿ*string08!genres	 ÿÿÿÿÿÿÿÿÿ*string08cast
+ ÿÿÿÿÿÿÿÿÿ*string08$	directors ÿÿÿÿÿÿÿÿÿ*string08#creators ÿÿÿÿÿÿÿÿÿ*string08!runtime ÿÿÿÿÿÿÿÿÿ*int3208!seasons ÿÿÿÿÿÿÿÿÿ*int3208$
+created_at ÿÿÿÿÿÿÿÿÿ*int6408"'
+lance.auto_cleanup.older_than14days"!
+lance.auto_cleanup.interval20
