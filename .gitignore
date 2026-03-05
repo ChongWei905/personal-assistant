@@ -18,9 +18,28 @@ frontend/vite.config.d.ts
 frontend/static_replaced_*/
 *.log
 
-# Runtime workspace data
-/data/
+# Local env files (keep template only)
+.env
+.env.*
+!.env.example
 
-# Databases backups
+# Local config files (keep templates only)
+config/*.json
+!config/*.example.json
+assistants/*/config.yaml
+!assistants/*/config.yaml.example
+
+# Runtime workspace data (keep directories with .gitkeep only)
+data/*
+!data/.gitkeep
+backend/data/*
+!backend/data/.gitkeep
+assistants/*/data/*
+!assistants/*/data/.gitkeep
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
 *.bak
 *.bak.*

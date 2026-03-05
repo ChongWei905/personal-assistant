@@ -26,9 +26,11 @@
   - `X-PA-Username`（选填）
 
 ## 已复制的数据
-- `data/nemo_assistant.db`
-- `data/lancedb/`
+- 已在本地完成迁移并保留在 `data/` 目录
+- `data/` 为运行态数据目录，不纳入 Git 版本控制
 
 ## 说明
 - 本目录全部为复制副本，不会影响源目录 `../movie_personal_assistant`。
 - 目录已扁平化，当前不再包含 `backend/` 子目录。
+- 本地启动前请确保存在 `config.yaml`：
+  - 可由模板生成：`cp config.yaml.example config.yaml`

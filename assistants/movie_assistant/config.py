@@ -27,6 +27,10 @@ def _load_shared_ports() -> dict:
 def load_config():
     """加载配置文件"""
     config_file = Path(__file__).parent / "config.yaml"
+    if not config_file.exists():
+        config_file = Path(__file__).parent / "config.yaml.example"
+    if not config_file.exists():
+        raise FileNotFoundError("缺少配置文件：请创建 config.yaml 或提供 config.yaml.example")
 
     # 读取 YAML 配置
     with open(config_file, "r", encoding="utf-8") as f:

@@ -21,8 +21,9 @@
 - 后续前端迭代默认遵循该文档（除非需求明确覆盖）
 
 ## 统一端口配置
-- 统一端口文件：`config/service-ports.json`
-- Hub 后端和前端 Vite 都会读取该文件作为默认端口来源（环境变量优先级更高）。
+- 模板文件：`config/service-ports.example.json`
+- 本地文件：`config/service-ports.json`（已加入 `.gitignore`，不提交）
+- Hub 后端和前端 Vite 会读取本地文件作为默认端口来源（环境变量优先级更高）。
 - 当前默认：
   - Hub backend: `127.0.0.1:9100`
   - Hub frontend dev: `0.0.0.0:5173`
@@ -36,6 +37,7 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
 cp backend/.env.example backend/.env
+cp config/service-ports.example.json config/service-ports.json
 uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 9100 --reload
 ```
 
