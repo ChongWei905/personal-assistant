@@ -1,13 +1,33 @@
 // Nemo Personal Assistant - 影视首页
 
 const CONFIG = {
-    apiBase: '/api'
+    apiBase: '/api/proxy/movie'
 };
+
+async function fetchMovieApi(path, init = {}) {
+    const response = await fetch(`${CONFIG.apiBase}${path}`, {
+        credentials: 'include',
+        ...init
+    });
+
+    if (response.status === 401) {
+        window.location.href = '/login.html';
+        throw new Error('unauthorized');
+    }
+
+    if (response.status === 403) {
+        window.location.href = '/';
+        throw new Error('forbidden');
+    }
+
+    return response;
+}
 
 const movieState = {
     currentSearchType: 'all',
     watchlistCache: new Map(),
-    currentWatchlistPageFilter: 'all'
+    currentWatchlistPageFilter: 'all',
+    currentSidebarWatchlistFilter: 'all'
 };
 
 // 搜索功能 - 跳转到搜索结果页
@@ -62,7 +82,7 @@ async function loadWatchlistPageItems() {
 
     try {
         const status = movieState.currentWatchlistPageFilter === 'all' ? '' : movieState.currentWatchlistPageFilter;
-        const response = await fetch(`${CONFIG.apiBase}/watchlist?status=${status}`, {
+        const response = await fetchMovieApi(`/watchlist?status=${status}`, {
             credentials: 'include'
         });
 
@@ -224,7 +244,7 @@ async function toggleWatchlistItem(tmdbId, mediaType, button) {
 
 async function addToWatchlist(tmdbId, mediaType, status = 'watchlist') {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist/add`, {
+        const response = await fetchMovieApi(`/watchlist/add`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -258,7 +278,7 @@ async function addToWatchlist(tmdbId, mediaType, status = 'watchlist') {
 
 async function removeFromWatchlist(watchlistId, tmdbId, mediaType) {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist/${watchlistId}`, {
+        const response = await fetchMovieApi(`/watchlist/${watchlistId}`, {
             method: 'DELETE',
             credentials: 'include'
         });
@@ -271,7 +291,8 @@ async function removeFromWatchlist(watchlistId, tmdbId, mediaType) {
 
             refreshWatchlistCount();
 
-            if (document.getElementById('watchlist-sidebar').classList.contains('show')) {
+            const sidebar = document.getElementById('watchlist-sidebar');
+            if (sidebar && sidebar.classList.contains('show')) {
                 loadWatchlist();
             }
 
@@ -295,7 +316,8 @@ async function loadWatchlist() {
     container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
 
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist`, {
+        const status = movieState.currentSidebarWatchlistFilter === 'all' ? '' : movieState.currentSidebarWatchlistFilter;
+        const response = await fetchMovieApi(`/watchlist?status=${status}`, {
             credentials: 'include'
         });
 
@@ -362,7 +384,7 @@ function displayWatchlistItems(items) {
 
 async function updateWatchlistItemStatus(watchlistId, newStatus, tmdbId, mediaType) {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist/${watchlistId}`, {
+        const response = await fetchMovieApi(`/watchlist/${watchlistId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
@@ -396,7 +418,7 @@ function cycleWatchlistStatus(watchlistId, tmdbId, mediaType, currentStatus) {
 
 async function refreshWatchlistCount() {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist/count`, {
+        const response = await fetchMovieApi(`/watchlist/count`, {
             credentials: 'include'
         });
 
@@ -431,6 +453,10 @@ function toggleWatchlistSidebar() {
 }
 
 function setWatchlistFilter(status) {
+    movieState.currentSidebarWatchlistFilter = status;
+    document.querySelectorAll('.watchlist-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === status);
+    });
     loadWatchlist();
 }
 

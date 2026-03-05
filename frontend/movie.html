@@ -12,12 +12,6 @@
         <div class="header-content">
             <h1><a href="/" class="header-title-link">👑 FartKingdom</a></h1>
             <div class="header-info">
-                <!-- 待看列表按钮 -->
-                <button class="watchlist-toggle-btn" onclick="toggleWatchlistSidebar()" aria-label="待看列表">
-                    <span class="watchlist-toggle-icon">📋</span>
-                    <span class="watchlist-toggle-text">待看</span>
-                    <span class="watchlist-count" id="watchlist-count" style="display: none;">0</span>
-                </button>
                 <!-- 工具菜单 -->
                 <div class="menu-container">
                     <button class="menu-btn" onclick="toggleMenu()" aria-label="工具菜单">
@@ -25,10 +19,6 @@
                         <span class="menu-text">工具</span>
                     </button>
                     <div class="menu-dropdown" id="menu-dropdown">
-                        <a href="/finance.html" class="menu-dropdown-link">
-                            <span class="menu-dropdown-icon">💰</span>
-                            <span>金融工具</span>
-                        </a>
                         <a href="/movie.html" class="menu-dropdown-link active">
                             <span class="menu-dropdown-icon">🎬</span>
                             <span>影视工具</span>
@@ -82,25 +72,6 @@
             <div id="watchlist-page-container" class="watchlist-page-container"></div>
         </div>
     </div>
-
-    <!-- 待看列表侧边栏 -->
-    <div class="watchlist-sidebar" id="watchlist-sidebar">
-        <div class="watchlist-sidebar-header">
-            <h3>📋 我的待看列表</h3>
-            <button class="watchlist-close-btn" onclick="toggleWatchlistSidebar()">×</button>
-        </div>
-        <div class="watchlist-filters">
-            <button class="watchlist-filter-btn active" data-status="all" onclick="setWatchlistFilter('all')">全部</button>
-            <button class="watchlist-filter-btn" data-status="watchlist" onclick="setWatchlistFilter('watchlist')">待看</button>
-            <button class="watchlist-filter-btn" data-status="watched" onclick="setWatchlistFilter('watched')">已看</button>
-        </div>
-        <div class="watchlist-items" id="watchlist-items">
-            <div class="loading"><div class="spinner"></div></div>
-        </div>
-    </div>
-
-    <!-- 侧边栏遮罩 -->
-    <div class="watchlist-overlay" id="watchlist-overlay" onclick="toggleWatchlistSidebar()"></div>
 
     <script src="/js/auth.js"></script>
     <script src="/js/movie-home.js"></script>

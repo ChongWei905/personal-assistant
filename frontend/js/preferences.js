@@ -1,8 +1,27 @@
 // Nemo Personal Assistant - 偏好排名页面（全局共享版）
 
 const CONFIG = {
-    apiBase: '/api'
+    apiBase: '/api/proxy/movie'
 };
+
+async function fetchMovieApi(path, init = {}) {
+    const response = await fetch(`${CONFIG.apiBase}${path}`, {
+        credentials: 'include',
+        ...init
+    });
+
+    if (response.status === 401) {
+        window.location.href = '/login.html';
+        throw new Error('unauthorized');
+    }
+
+    if (response.status === 403) {
+        window.location.href = '/';
+        throw new Error('forbidden');
+    }
+
+    return response;
+}
 
 const prefState = {
     currentPair: null,
@@ -25,7 +44,7 @@ async function initPreferences() {
 
 async function syncFromWatchlist() {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/preferences/sync-from-watchlist`, {
+        const response = await fetchMovieApi(`/preferences/sync-from-watchlist`, {
             method: 'POST'
         });
         const data = await response.json();
@@ -40,12 +59,12 @@ async function syncFromWatchlist() {
 
 async function initializeIfNeeded() {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/preferences/stats`);
+        const response = await fetchMovieApi(`/preferences/stats`);
         const data = await response.json();
 
         // 如果没有作品，自动初始化
         if (data.success && data.data.total_items === 0) {
-            await fetch(`${CONFIG.apiBase}/preferences/initialize`, { method: 'POST' });
+            await fetchMovieApi(`/preferences/initialize`, { method: 'POST' });
         }
     } catch (error) {
         console.error('初始化检查失败:', error);
@@ -56,7 +75,7 @@ async function initializeIfNeeded() {
 
 async function updateStats() {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/preferences/stats`);
+        const response = await fetchMovieApi(`/preferences/stats`);
         const data = await response.json();
 
         if (data.success) {
@@ -80,7 +99,7 @@ async function loadNextPair() {
     loadingEl.style.display = 'flex';
 
     try {
-        const response = await fetch(`${CONFIG.apiBase}/preferences/next-pair`);
+        const response = await fetchMovieApi(`/preferences/next-pair`);
         const data = await response.json();
 
         if (data.success && data.data) {
@@ -115,7 +134,7 @@ async function displayComparison(pair) {
 async function getMovieInfo(tmdbId, mediaType) {
     try {
         const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
-        const response = await fetch(`${CONFIG.apiBase}/movie/${endpoint}/${tmdbId}`);
+        const response = await fetchMovieApi(`/movie/${endpoint}/${tmdbId}`);
         const data = await response.json();
         return data.data;
     } catch (error) {
@@ -167,7 +186,7 @@ async function selectChoice(choice) {
             winner: choice
         };
 
-        const response = await fetch(`${CONFIG.apiBase}/preferences/compare`, {
+        const response = await fetchMovieApi(`/preferences/compare`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(compareData)
@@ -224,7 +243,7 @@ function showChoiceFeedback(choice) {
 async function loadNextOpponent(winnerItem) {
     try {
         // 获取下一对作品
-        const response = await fetch(`${CONFIG.apiBase}/preferences/next-pair?exclude=${winnerItem.tmdb_id}`);
+        const response = await fetchMovieApi(`/preferences/next-pair?exclude=${winnerItem.tmdb_id}`);
         const data = await response.json();
 
         if (data.success && data.data) {
@@ -312,7 +331,7 @@ async function loadRankings() {
 
     try {
         const mediaType = prefState.currentFilter === 'all' ? null : prefState.currentFilter;
-        const response = await fetch(`${CONFIG.apiBase}/preferences/rankings?media_type=${mediaType || ''}`);
+        const response = await fetchMovieApi(`/preferences/rankings?media_type=${mediaType || ''}`);
         const data = await response.json();
 
         if (data.success && data.data.length > 0) {
@@ -381,6 +400,24 @@ async function showMovieDetail(tmdbId, mediaType) {
 
 // ========== 待看列表侧边栏 ==========
 
+async function refreshWatchlistCount() {
+    try {
+        const response = await fetchMovieApi(`/watchlist/count`);
+        const data = await response.json();
+
+        if (data.success) {
+            const countBadge = document.getElementById('watchlist-count');
+            if (countBadge) {
+                const total = data.data.total || 0;
+                countBadge.textContent = total > 99 ? '99+' : total;
+                countBadge.style.display = total > 0 ? 'inline-flex' : 'none';
+            }
+        }
+    } catch (error) {
+        console.error('获取待看数量失败:', error);
+    }
+}
+
 async function toggleWatchlistSidebar() {
     const sidebar = document.getElementById('watchlist-sidebar');
     const overlay = document.getElementById('watchlist-overlay');
@@ -403,7 +440,7 @@ async function loadWatchlistItems() {
     container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
 
     try {
-        const response = await fetch(`${CONFIG.apiBase}/watchlist`, {
+        const response = await fetchMovieApi(`/watchlist`, {
             credentials: 'include'
         });
 
@@ -461,7 +498,7 @@ async function initFromWatchlist(tmdbId, mediaType) {
 
 async function addToPreferences(tmdbId, mediaType) {
     try {
-        const response = await fetch(`${CONFIG.apiBase}/preferences/initialize`, {
+        const response = await fetchMovieApi(`/preferences/initialize`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' }
         });
@@ -501,8 +538,25 @@ function showToast(message, type = 'success') {
 
 // ========== 初始化 ==========
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        const response = await fetch('/api/auth/me', { credentials: 'include' });
+        const data = await response.json();
+        if (!data.data) {
+            window.location.href = '/login.html';
+            return;
+        }
+        const userDisplay = document.getElementById('user-name-display');
+        if (userDisplay) {
+            userDisplay.textContent = data.data.username;
+        }
+    } catch (error) {
+        window.location.href = '/login.html';
+        return;
+    }
+
     initPreferences();
+    refreshWatchlistCount();
 });
 
 // 导出全局函数
