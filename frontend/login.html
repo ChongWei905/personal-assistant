@@ -49,61 +49,9 @@
                     <button type="submit" class="btn auth-btn">登录</button>
                 </form>
                 <div class="auth-switch">
-                    还没有账号？<a href="#" id="switch-to-register">立即注册</a>
+                    当前仅支持管理员预先创建账号，不开放自助注册
                 </div>
                 <div id="login-message" class="auth-message"></div>
-            </div>
-        </div>
-
-        <!-- Register Form -->
-        <div id="register-form" class="auth-form-container" style="display: none;">
-            <div class="auth-form">
-                <h2>注册</h2>
-                <form id="register-form-element">
-                    <div class="form-group">
-                        <label for="register-username">用户名</label>
-                        <input
-                            type="text"
-                            id="register-username"
-                            name="username"
-                            placeholder="请输入用户名（至少3个字符）"
-                            required
-                            minlength="3"
-                            autocomplete="username"
-                        >
-                    </div>
-                    <div class="form-group">
-                        <label for="register-password">密码</label>
-                        <input
-                            type="password"
-                            id="register-password"
-                            name="password"
-                            placeholder="请输入密码（至少6个字符）"
-                            required
-                            minlength="6"
-                            autocomplete="new-password"
-                        >
-                    </div>
-                    <div class="form-group">
-                        <label for="register-confirm-password">确认密码</label>
-                        <input
-                            type="password"
-                            id="register-confirm-password"
-                            name="confirmPassword"
-                            placeholder="请再次输入密码"
-                            required
-                            autocomplete="new-password"
-                        >
-                    </div>
-                    <div class="form-footer">
-                        <span class="forgot-password">忘记密码？请联系管理员</span>
-                    </div>
-                    <button type="submit" class="btn auth-btn">注册</button>
-                </form>
-                <div class="auth-switch">
-                    已有账号？<a href="#" id="switch-to-login">立即登录</a>
-                </div>
-                <div id="register-message" class="auth-message"></div>
             </div>
         </div>
     </div>

@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Request, Response
+from fastapi.responses import JSONResponse
 
 from app.auth import new_session_token, verify_password
 from app.config import settings
@@ -10,6 +11,14 @@ from app.database import get_conn
 from app.schemas import LoginRequest, UserProfile
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+@router.post("/register")
+def register_disabled() -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={"success": False, "error": "当前已关闭注册，请联系管理员创建账号"},
+    )
 
 
 @router.post("/login")

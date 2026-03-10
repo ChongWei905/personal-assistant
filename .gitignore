@@ -3,6 +3,7 @@
 
 # Python
 .venv/
+.venv.mac-backup/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -17,6 +18,7 @@ frontend/vite.config.d.ts
 # Temp / backups
 frontend/static_replaced_*/
 *.log
+docs/service-runbook.md
 
 # Local env files (keep template only)
 .env

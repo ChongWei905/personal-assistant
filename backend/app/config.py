@@ -8,6 +8,8 @@ from typing import Any
 
 from dotenv import load_dotenv
 
+_backend_root = Path(__file__).resolve().parent.parent
+load_dotenv(_backend_root / ".env")
 load_dotenv()
 
 
@@ -15,7 +17,7 @@ def _resolve_path(raw: str) -> Path:
     p = Path(raw)
     if p.is_absolute():
         return p
-    return (Path(__file__).resolve().parent.parent / raw).resolve()
+    return (_backend_root / raw).resolve()
 
 
 def _load_ports_config(path: Path) -> dict[str, Any]:

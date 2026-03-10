@@ -61,33 +61,8 @@ async function checkAuthStatus() {
 function initAuthPage() {
     // 获取DOM元素
     const loginForm = document.getElementById('login-form');
-    const registerForm = document.getElementById('register-form');
     const loginFormElement = document.getElementById('login-form-element');
-    const registerFormElement = document.getElementById('register-form-element');
-    const switchToRegister = document.getElementById('switch-to-register');
-    const switchToLogin = document.getElementById('switch-to-login');
     const loginMessage = document.getElementById('login-message');
-    const registerMessage = document.getElementById('register-message');
-
-    // 切换到注册表单
-    if (switchToRegister) {
-        switchToRegister.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (loginForm) loginForm.style.display = 'none';
-            if (registerForm) registerForm.style.display = 'block';
-            clearMessage(loginMessage);
-        });
-    }
-
-    // 切换到登录表单
-    if (switchToLogin) {
-        switchToLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (registerForm) registerForm.style.display = 'none';
-            if (loginForm) loginForm.style.display = 'block';
-            clearMessage(registerMessage);
-        });
-    }
 
     // 登录表单提交
     if (loginFormElement) {
@@ -132,71 +107,6 @@ function initAuthPage() {
             } catch (error) {
                 console.error('登录失败:', error);
                 showMessage(loginMessage, '网络错误，请稍后重试', 'error');
-                setButtonLoading(submitBtn, false);
-            }
-        });
-    }
-
-    // 注册表单提交
-    if (registerFormElement) {
-        registerFormElement.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const formData = new FormData(registerFormElement);
-            const username = formData.get('username')?.trim();
-            const password = formData.get('password');
-            const confirmPassword = formData.get('confirmPassword');
-
-            // 验证输入
-            if (!username || username.length < 3) {
-                showMessage(registerMessage, '用户名至少需要3个字符', 'error');
-                return;
-            }
-
-            if (!password || password.length < 6) {
-                showMessage(registerMessage, '密码至少需要6个字符', 'error');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                showMessage(registerMessage, '两次输入的密码不一致', 'error');
-                return;
-            }
-
-            const submitBtn = registerFormElement.querySelector('button[type="submit"]');
-            setButtonLoading(submitBtn, true);
-            clearMessage(registerMessage);
-
-            try {
-                const response = await fetch(`${API_BASE}/register`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ username, password })
-                });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    showMessage(registerMessage, '注册成功！请登录', 'success');
-                    // 注册成功后切换到登录表单
-                    setTimeout(() => {
-                        if (registerForm) registerForm.style.display = 'none';
-                        if (loginForm) loginForm.style.display = 'block';
-                        clearMessage(registerMessage);
-                        // 自动填充用户名
-                        const loginUsername = document.getElementById('login-username');
-                        if (loginUsername) loginUsername.value = username;
-                        setButtonLoading(submitBtn, false);
-                    }, 1000);
-                } else {
-                    showMessage(registerMessage, data.error || '注册失败，请稍后重试', 'error');
-                    setButtonLoading(submitBtn, false);
-                }
-            } catch (error) {
-                console.error('注册失败:', error);
-                showMessage(registerMessage, '网络错误，请稍后重试', 'error');
                 setButtonLoading(submitBtn, false);
             }
         });
